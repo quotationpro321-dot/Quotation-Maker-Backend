@@ -71,11 +71,34 @@ export interface NormalizedSegment {
   sourceLine?: string;
 }
 
+export interface IResolvedAirline {
+  name: string;
+  logoPath: string;
+  isKnown: boolean;
+}
+
+export interface IResolvedAirport {
+  name: string;
+  isKnown: boolean;
+}
+
+/** Codes found in the itinerary that have no record in the reference database. */
+export interface IMissingReferences {
+  airlineCodes: string[];
+  airportCodes: string[];
+}
+
+export interface INormalizedSegmentsResult {
+  segments: NormalizedSegment[];
+  missingReferences: IMissingReferences;
+}
+
 export interface ParseItineraryResponse {
   format: GdsFormat;
   segments: NormalizedSegment[];
   warnings: ParseWarning[];
   errors: ParseError[];
+  missingReferences: IMissingReferences;
   meta: {
     segmentCount: number;
     parsedLineCount: number;

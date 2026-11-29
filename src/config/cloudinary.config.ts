@@ -216,6 +216,26 @@ export const uploadProfileAvatarToCloudinary = async (
   }
 };
 
+/** Airline logos used in the flight converter itinerary (validated before call). */
+export const uploadAirlineLogoToCloudinary = async (
+  buffer: Buffer,
+  iata: string,
+): Promise<UploadApiResponse> => {
+  try {
+    const uploadOptions = {
+      resource_type: "image" as const,
+      public_id: `airline-logos/${iata.toLowerCase()}-${Date.now()}`,
+      folder: "quotation-maker",
+      timeout: 600000,
+    };
+
+    return await performCloudinaryUploadWithRetry(buffer, uploadOptions, "image");
+  } catch (error: any) {
+    console.error("❌ Cloudinary airline logo upload failed:", error);
+    throw error;
+  }
+};
+
 export const uploadBufferToCloudinary = async (
   buffer: Buffer,
   fileName: string,

@@ -20,6 +20,24 @@ export const multerProfileAvatar = multer({
   },
 });
 
+const AIRLINE_LOGO_MAX_BYTES = 2 * 1024 * 1024; // 2MB
+const AIRLINE_LOGO_MIMES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+export const multerAirlineLogo = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: AIRLINE_LOGO_MAX_BYTES,
+    files: 1,
+  },
+  fileFilter: (_req, file, cb) => {
+    if (AIRLINE_LOGO_MIMES.has(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new AppError(400, "Invalid file type. Only JPG, PNG, or WEBP logos are allowed."));
+    }
+  },
+});
+
 export const multerMemoryUpload = multer({
   storage: multer.memoryStorage(),
   limits: {
