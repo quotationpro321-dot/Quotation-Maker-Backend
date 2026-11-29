@@ -5,6 +5,8 @@ export const CACHE_KEYS = {
   USER: (id: string) => `user:${id}`,
   USER_BY_EMAIL: (email: string) => `user:email:${email}`,
   ANALYTICS: "analytics",
+  FLIGHT_AIRLINE: (iata: string) => `ref:airline:${iata.toUpperCase()}`,
+  FLIGHT_AIRPORT: (iata: string) => `ref:airport:${iata.toUpperCase()}`,
 } as const;
 
 export const CACHE_TTL = {

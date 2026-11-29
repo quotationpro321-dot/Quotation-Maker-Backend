@@ -1,4 +1,5 @@
 import type {
+  IMissingReferences,
   ParseError,
   ParseItineraryOptions,
   ParseItineraryResponse,
@@ -7,6 +8,11 @@ import type {
 import { parseItineraryLines } from "./parsers";
 import { normalizeSegments } from "./services/normalizer.service";
 import { sanitizeRawItineraryText } from "./services/sanitize.service";
+
+const createEmptyMissingReferences = (): IMissingReferences => ({
+  airlineCodes: [],
+  airportCodes: [],
+});
 
 export const flightConverterService = {
   async parseItinerary(
@@ -24,6 +30,7 @@ export const flightConverterService = {
         segments: [],
         warnings,
         errors: [{ code: "EMPTY_INPUT", message: "Please paste at least one flight segment line." }],
+        missingReferences: createEmptyMissingReferences(),
         meta: { segmentCount: 0, parsedLineCount: 0, skippedLineCount: 0 },
       };
     }
@@ -42,6 +49,7 @@ export const flightConverterService = {
         segments: [],
         warnings,
         errors,
+        missingReferences: createEmptyMissingReferences(),
         meta: {
           segmentCount: 0,
           parsedLineCount: parserResult.parsedLineCount,
@@ -50,13 +58,18 @@ export const flightConverterService = {
       };
     }
 
-    const segments = await normalizeSegments(parserResult.segments, warnings, options);
+    const { segments, missingReferences } = await normalizeSegments(
+      parserResult.segments,
+      warnings,
+      options,
+    );
 
     return {
       format: parserResult.format,
       segments,
       warnings,
       errors,
+      missingReferences,
       meta: {
         segmentCount: segments.length,
         parsedLineCount: parserResult.parsedLineCount,

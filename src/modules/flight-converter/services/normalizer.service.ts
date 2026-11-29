@@ -1,4 +1,5 @@
 import type {
+  INormalizedSegmentsResult,
   NormalizedSegment,
   ParseItineraryOptions,
   ParseWarning,
@@ -22,9 +23,11 @@ export async function normalizeSegments(
   rawSegments: RawFlightSegment[],
   warnings: ParseWarning[],
   options: ParseItineraryOptions = {},
-): Promise<NormalizedSegment[]> {
+): Promise<INormalizedSegmentsResult> {
   const timeFormat = options.timeFormat ?? "24h";
   const segments: NormalizedSegment[] = [];
+  const missingAirlineCodes = new Set<string>();
+  const missingAirportCodes = new Set<string>();
   let referenceDate = new Date();
 
   for (const raw of rawSegments) {
@@ -36,8 +39,12 @@ export async function normalizeSegments(
     const arrTime24 = formatAmadeusTime(raw.arrTimeStr);
 
     const airline = await resolveAirline(raw.airlineCode, warnings, raw.lineNumber);
-    const fromName = await resolveAirport(raw.fromCode, warnings, raw.lineNumber);
-    const toName = await resolveAirport(raw.toCode, warnings, raw.lineNumber);
+    const fromAirport = await resolveAirport(raw.fromCode, warnings, raw.lineNumber);
+    const toAirport = await resolveAirport(raw.toCode, warnings, raw.lineNumber);
+
+    if (!airline.isKnown) missingAirlineCodes.add(raw.airlineCode.toUpperCase());
+    if (!fromAirport.isKnown) missingAirportCodes.add(raw.fromCode.toUpperCase());
+    if (!toAirport.isKnown) missingAirportCodes.add(raw.toCode.toUpperCase());
 
     segments.push({
       segmentOrder: raw.segmentOrder,
@@ -54,9 +61,9 @@ export async function normalizeSegments(
       arrivalTime: arrTime24,
       arrivalDisplay: arrTime24,
       fromCode: raw.fromCode.toUpperCase(),
-      fromName,
+      fromName: fromAirport.name,
       toCode: raw.toCode.toUpperCase(),
-      toName,
+      toName: toAirport.name,
       durationMinutes: null,
       durationDisplay: "-",
       transitMinutes: null,
@@ -81,5 +88,11 @@ export async function normalizeSegments(
     seg.arrivalDisplay = arrivalDisplay;
   }
 
-  return segments;
+  return {
+    segments,
+    missingReferences: {
+      airlineCodes: [...missingAirlineCodes],
+      airportCodes: [...missingAirportCodes],
+    },
+  };
 }
