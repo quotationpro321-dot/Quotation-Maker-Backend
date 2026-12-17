@@ -18,7 +18,6 @@ import {
 const router = Router();
 
 const staff = [UserRole.ADMIN, UserRole.EMPLOYEE] as const;
-const adminOnly = [UserRole.ADMIN] as const;
 
 router.get(
   "/hotel-areas",
@@ -29,14 +28,14 @@ router.get(
 
 router.post(
   "/hotel-areas",
-  checkAuth(...adminOnly),
+  checkAuth(...staff),
   validateRequest(createHotelAreaBodySchema),
   hotelCatalogController.createArea,
 );
 
 router.patch(
   "/hotel-areas/:id",
-  checkAuth(...adminOnly),
+  checkAuth(...staff),
   validateRequest(hotelAreaIdParamsSchema, "params"),
   validateRequest(updateHotelAreaBodySchema),
   hotelCatalogController.updateArea,
@@ -44,7 +43,7 @@ router.patch(
 
 router.delete(
   "/hotel-areas/:id",
-  checkAuth(...adminOnly),
+  checkAuth(...staff),
   validateRequest(hotelAreaIdParamsSchema, "params"),
   hotelCatalogController.deleteArea,
 );
@@ -58,14 +57,14 @@ router.get(
 
 router.post(
   "/hotels",
-  checkAuth(...adminOnly),
+  checkAuth(...staff),
   validateRequest(createHotelBodySchema),
   hotelCatalogController.createHotel,
 );
 
 router.patch(
   "/hotels/:id",
-  checkAuth(...adminOnly),
+  checkAuth(...staff),
   validateRequest(hotelIdParamsSchema, "params"),
   validateRequest(updateHotelBodySchema),
   hotelCatalogController.updateHotel,
@@ -73,7 +72,7 @@ router.patch(
 
 router.delete(
   "/hotels/:id",
-  checkAuth(...adminOnly),
+  checkAuth(...staff),
   validateRequest(hotelIdParamsSchema, "params"),
   hotelCatalogController.deleteHotel,
 );

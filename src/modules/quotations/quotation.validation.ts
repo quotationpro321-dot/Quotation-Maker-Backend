@@ -8,6 +8,14 @@ import {
 } from "./quotation.types";
 
 const moneyField = z.coerce.number().min(0);
+const passengerQuantityField = z.coerce.number().int().min(0);
+
+const passengerQuantityFields = {
+  flightAdultQuantity: passengerQuantityField.optional(),
+  flightYouthQuantity: passengerQuantityField.optional(),
+  flightChildQuantity: passengerQuantityField.optional(),
+  flightInfantQuantity: passengerQuantityField.optional(),
+};
 
 const quotationHotelSchema = z.object({
   name: z.string(),
@@ -30,6 +38,7 @@ const quotationOptionSchema = z.object({
   flightYouth: moneyField,
   flightChild: moneyField,
   flightInfant: moneyField,
+  ...passengerQuantityFields,
   flightFamilies: z
     .array(
       z.object({
@@ -39,6 +48,7 @@ const quotationOptionSchema = z.object({
         flightYouth: moneyField,
         flightChild: moneyField,
         flightInfant: moneyField,
+        ...passengerQuantityFields,
         rawItinerary: z.string().optional().default(""),
         flightSegments: z.array(z.unknown()).optional().default([]),
         flightItineraryMode: z.enum(["text", "image"]).optional().default("text"),
