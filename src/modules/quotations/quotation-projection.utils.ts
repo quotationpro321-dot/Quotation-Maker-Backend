@@ -26,6 +26,31 @@ function hasHotelStayContent(hotel: TQuotationHotel): boolean {
   );
 }
 
+function flightFareLineTotal(
+  price: number | undefined,
+  quantity: number | undefined,
+): number {
+  return (price ?? 0) * (quantity ?? 1);
+}
+
+function calculateFlightFareTotal(family: {
+  flightAdult?: number;
+  flightYouth?: number;
+  flightChild?: number;
+  flightInfant?: number;
+  flightAdultQuantity?: number;
+  flightYouthQuantity?: number;
+  flightChildQuantity?: number;
+  flightInfantQuantity?: number;
+}): number {
+  return (
+    flightFareLineTotal(family.flightAdult, family.flightAdultQuantity) +
+    flightFareLineTotal(family.flightYouth, family.flightYouthQuantity) +
+    flightFareLineTotal(family.flightChild, family.flightChildQuantity) +
+    flightFareLineTotal(family.flightInfant, family.flightInfantQuantity)
+  );
+}
+
 function calculateHotelTotal(option: TQuotationOption): number {
   return option.hotels.reduce((total, hotel) => total + (hotel.cost ?? 0), 0);
 }
@@ -63,12 +88,7 @@ export function calculateOptionTotalValue(option: TQuotationOption): number {
         ];
   const flightTotal = option.flightSectionEnabled
     ? flightFamilies.reduce(
-        (total, family) =>
-          total +
-          (family.flightAdult ?? 0) +
-          (family.flightYouth ?? 0) +
-          (family.flightChild ?? 0) +
-          (family.flightInfant ?? 0),
+        (total, family) => total + calculateFlightFareTotal(family),
         0,
       )
     : 0;

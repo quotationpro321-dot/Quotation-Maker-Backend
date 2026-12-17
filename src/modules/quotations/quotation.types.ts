@@ -49,6 +49,10 @@ export type TQuotationFlightFamily = {
   flightYouth: number;
   flightChild: number;
   flightInfant: number;
+  flightAdultQuantity?: number;
+  flightYouthQuantity?: number;
+  flightChildQuantity?: number;
+  flightInfantQuantity?: number;
   rawItinerary: string;
   flightSegments: unknown[];
   flightItineraryMode: "text" | "image";
@@ -64,6 +68,10 @@ export type TQuotationOption = {
   flightYouth: number;
   flightChild: number;
   flightInfant: number;
+  flightAdultQuantity?: number;
+  flightYouthQuantity?: number;
+  flightChildQuantity?: number;
+  flightInfantQuantity?: number;
   flightFamilies?: TQuotationFlightFamily[];
   hotels: TQuotationHotel[];
   visaUmrah: { pax: number; cost: number };

@@ -14,7 +14,6 @@ import {
 const router = Router();
 
 const staff = [UserRole.ADMIN, UserRole.EMPLOYEE] as const;
-const adminOnly = [UserRole.ADMIN] as const;
 
 router.get(
   "/transfer-locations",
@@ -25,14 +24,14 @@ router.get(
 
 router.post(
   "/transfer-locations",
-  checkAuth(...adminOnly),
+  checkAuth(...staff),
   validateRequest(createTransferLocationBodySchema),
   transferCatalogController.createLocation,
 );
 
 router.patch(
   "/transfer-locations/:id",
-  checkAuth(...adminOnly),
+  checkAuth(...staff),
   validateRequest(transferLocationIdParamsSchema, "params"),
   validateRequest(updateTransferLocationBodySchema),
   transferCatalogController.updateLocation,
@@ -40,7 +39,7 @@ router.patch(
 
 router.delete(
   "/transfer-locations/:id",
-  checkAuth(...adminOnly),
+  checkAuth(...staff),
   validateRequest(transferLocationIdParamsSchema, "params"),
   transferCatalogController.deleteLocation,
 );
